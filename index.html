@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TON Arb Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-base: #09090B;
+      --bg-surface: #18181B;
+      --bg-elevated: #27272A;
+      --border-subtle: #27272A;
+      --border-default: #3F3F46;
+      --text-primary: #FAFAFA;
+      --text-secondary: #A1A1AA;
+      --text-tertiary: #71717A;
+      --positive: #22C55E;
+      --positive-muted: #166534;
+      --negative: #EF4444;
+      --negative-muted: #991B1B;
+      --warning: #F59E0B;
+      --warning-muted: #92400E;
+      --info: #0EA5E9;
+      --tonstakers: #6366F1;
+      --stonfi: #22D3EE;
+      --dedust: #F97316;
+    }
+
+    html { color-scheme: dark; }
+    
+    body {
+      min-height: 100vh;
+      background: 
+        radial-gradient(ellipse at top, rgba(14, 165, 233, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, rgba(99, 102, 241, 0.06) 0%, transparent 40%),
+        var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    /* Header */
+    .header {
+      background: rgba(24, 24, 27, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 28px;
+      backdrop-filter: blur(12px);
+    }
+
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 32px;
+      flex-wrap: wrap;
+    }
+
+    .header-left { flex: 1; min-width: 300px; }
+
+    .logo-text {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .headline {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .subheadline {
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 540px;
+    }
+
+    .status-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 100px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--positive);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.9); }
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: flex-end;
+    }
+
+    .wallet-card {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 20px;
+      min-width: 280px;
+    }
+
+    .wallet-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .wallet-status {
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .wallet-address {
+      font-size: 12px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .wallet-ready {
+      font-size: 11px;
+      color: var(--positive);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wallet-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.25));
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      border-radius: 100px;
+      color: var(--positive);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .wallet-btn:hover {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(34, 197, 94, 0.35));
+      transform: translateY(-1px);
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--positive);
+    }
+
+    /* Price Grid */
+    .price-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    @media (max-width: 800px) {
+      .price-grid { grid-template-columns: 1fr; }
+    }
+
+    .price-card {
+      background: rgba(24, 24, 27, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .price-card:hover {
+      border-color: var(--border-default);
+      transform: translateY(-2px);
+    }
+
+    .price-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .price-card.tonstakers::before { background: var(--tonstakers); }
+    .price-card.stonfi::before { background: var(--stonfi); }
+    .price-card.dedust::before { background: var(--dedust); }
+
+    .price-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .price-card-info {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .price-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: white;
+    }
+
+    .price-icon.tonstakers { background: rgba(99, 102, 241, 0.2); color: var(--tonstakers); border: 1px solid rgba(99, 102, 241, 0.3); }
+    .price-icon.stonfi { background: rgba(34, 211, 238, 0.2); color: var(--stonfi); border: 1px solid rgba(34, 211, 238, 0.3); }
+    .price-icon.dedust { background: rgba(249, 115, 22, 0.2); color: var(--dedust); border: 1px solid rgba(249, 115, 22, 0.3); }
+
+    .price-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .price-type {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .price-diff {
+      text-align: right;
+    }
+
+    .price-diff-value {
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-diff-value.negative { color: var(--negative); }
+    .price-diff-value.positive { color: var(--positive); }
+
+    .price-diff-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .price-rate-label {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-bottom: 6px;
+    }
+
+    .price-rate {
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .price-rate span {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .price-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .benchmark-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      background: rgba(99, 102, 241, 0.15);
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--tonstakers);
+      text-transform: uppercase;
+    }
+
+    .liquidity-label {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .liquidity-value {
+      font-size: 12px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-secondary);
+    }
+
+    /* Amount Section */
+    .amount-section {
+      background: rgba(24, 24, 27, 0.8);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .amount-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+    }
+
+    .amount-hint {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .amount-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .amount-input {
+      width: 120px;
+      padding: 12px 16px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-default);
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      text-align: right;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .amount-input:focus {
+      border-color: var(--info);
+    }
+
+    .amount-unit {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* Opportunities */
+    .opp-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .opp-counter {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .opp-counter strong {
+      color: var(--positive);
+    }
+
+    .opp-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 900px) {
+      .opp-grid { grid-template-columns: 1fr; }
+    }
+
+    .opp-card {
+      background: rgba(24, 24, 27, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 22px;
+      transition: all 0.2s;
+    }
+
+    .opp-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .opp-card.profitable {
+      border-color: rgba(34, 197, 94, 0.4);
+      box-shadow: 0 0 30px rgba(34, 197, 94, 0.08);
+    }
+
+    .opp-card.wait {
+      border-color: rgba(245, 158, 11, 0.4);
+      box-shadow: 0 0 30px rgba(245, 158, 11, 0.06);
+    }
+
+    .opp-card.not-profitable {
+      opacity: 0.6;
+    }
+
+    .opp-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 100px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .status-badge.profitable {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: var(--positive);
+    }
+
+    .status-badge.wait {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: var(--warning);
+    }
+
+    .status-badge.not-profitable {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: var(--negative);
+    }
+
+    .opp-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-top: 12px;
+    }
+
+    .opp-route {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 4px;
+    }
+
+    .opp-spread {
+      text-align: right;
+    }
+
+    .opp-spread-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+    }
+
+    .opp-spread-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+
+    .opp-spread-value.positive { color: var(--positive); }
+    .opp-spread-value.negative { color: var(--negative); }
+
+    /* Stats Box */
+    .opp-stats {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .opp-stat {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+
+    .opp-stat-label { color: var(--text-secondary); }
+    .opp-stat-value { 
+      font-weight: 600; 
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary); 
+    }
+
+    /* Cost Breakdown */
+    .cost-breakdown {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      font-size: 12px;
+    }
+
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+    }
+
+    .cost-label { color: var(--text-secondary); }
+    
+    .cost-value { 
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+    
+    .cost-value.positive { color: var(--positive); }
+    .cost-value.negative { color: var(--negative); }
+
+    .cost-row.total {
+      border-top: 1px solid var(--border-subtle);
+      margin-top: 10px;
+      padding-top: 12px;
+      font-weight: 600;
+    }
+
+    .cost-row.total .cost-label { color: var(--text-primary); }
+
+    /* Notes */
+    .opp-notes {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .opp-wait {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--warning);
+      margin-bottom: 14px;
+    }
+
+    /* Footer of Card */
+    .opp-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .opp-profit-label {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+    }
+
+    .opp-profit-value {
+      font-size: 26px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+
+    .opp-profit-value.positive { color: var(--positive); }
+    .opp-profit-value.negative { color: var(--negative); }
+
+    .execute-btn {
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid;
+      transition: all 0.2s;
+    }
+
+    .execute-btn.profitable {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--positive);
+    }
+
+    .execute-btn.profitable:hover {
+      background: rgba(34, 197, 94, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .execute-btn.wait {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: var(--warning);
+    }
+
+    .execute-btn.wait:hover {
+      background: rgba(245, 158, 11, 0.25);
+    }
+
+    .execute-btn.disabled {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-tertiary);
+      cursor: not-allowed;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-left {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .footer-left strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .powered-by {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .footer-badges {
+      display: flex;
+      gap: 10px;
+    }
+
+    .footer-badge {
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .footer-badge.stonfi {
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: var(--stonfi);
+    }
+
+    .footer-badge.tonstakers {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--tonstakers);
+    }
+
+    .footer-badge.dedust {
+      background: rgba(249, 115, 22, 0.1);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      color: var(--dedust);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: var(--positive-muted);
+      border: 1px solid var(--positive);
+      border-radius: 12px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--positive);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast-icon {
+      width: 24px;
+      height: 24px;
+      background: var(--positive);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+    }
+
+    /* Tick Counter */
+    .tick-counter {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      font-size: 11px;
+      font-family: 'SF Mono', monospace;
+      color: var(--text-tertiary);
+      background: var(--bg-surface);
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="logo-text">TON Arb Simulator</div>
+          <h1 class="headline">Honest tsTON arbitrage, with fees and risk baked in.</h1>
+          <p class="subheadline">Real-time price aggregation across protocols. Net profit calculations after all costs.</p>
+          <div class="status-tags">
+            <span class="status-tag">
+              <span class="status-dot"></span>
+              Auto-refreshes every 10s
+            </span>
+            <span class="status-tag" id="update-time">Updated just now</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="wallet-card">
+            <div class="wallet-label">Wallet</div>
+            <div class="wallet-status">Connected on Mainnet</div>
+            <div class="wallet-address">UQBx7mKf...2a9f7Kf2</div>
+            <div class="wallet-ready">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              Ready for execution
+            </div>
+          </div>
+          <button class="wallet-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="6" width="20" height="12" rx="2"/>
+              <path d="M22 10H18a2 2 0 000 4h4"/>
+            </svg>
+            Wallet Connected
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Price Section -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">Live Prices</h2>
+        <span class="live-badge">
+          <span class="status-dot"></span>
+          Live
+        </span>
+      </div>
+      
+      <div class="price-grid">
+        <!-- Tonstakers -->
+        <div class="price-card tonstakers">
+          <div class="price-card-header">
+            <div class="price-card-info">
+              <div class="price-icon tonstakers">T</div>
+              <div>
+                <div class="price-name">Tonstakers</div>
+                <div class="price-type">Protocol</div>
+              </div>
+            </div>
+          </div>
+          <div class="price-rate-label">1 tsTON =</div>
+          <div class="price-rate" id="price-tonstakers">1.0780<span>TON</span></div>
+          <div class="price-footer">
+            <span class="benchmark-badge">Benchmark Rate</span>
+          </div>
+        </div>
+
+        <!-- STON.fi -->
+        <div class="price-card stonfi">
+          <div class="price-card-header">
+            <div class="price-card-info">
+              <div class="price-icon stonfi">S</div>
+              <div>
+                <div class="price-name">STON.fi</div>
+                <div class="price-type">DEX</div>
+              </div>
+            </div>
+            <div class="price-diff">
+              <div class="price-diff-value negative" id="diff-stonfi">-2.38%</div>
+              <div class="price-diff-label">vs protocol</div>
+            </div>
+          </div>
+          <div class="price-rate-label">1 tsTON =</div>
+          <div class="price-rate" id="price-stonfi">1.0523<span>TON</span></div>
+          <div class="price-footer">
+            <span class="liquidity-label">Pool Liquidity</span>
+            <span class="liquidity-value">$9,330</span>
+          </div>
+        </div>
+
+        <!-- DeDust -->
+        <div class="price-card dedust">
+          <div class="price-card-header">
+            <div class="price-card-info">
+              <div class="price-icon dedust">D</div>
+              <div>
+                <div class="price-name">DeDust</div>
+                <div class="price-type">DEX</div>
+              </div>
+            </div>
+            <div class="price-diff">
+              <div class="price-diff-value negative" id="diff-dedust">-1.20%</div>
+              <div class="price-diff-label">vs protocol</div>
+            </div>
+          </div>
+          <div class="price-rate-label">1 tsTON =</div>
+          <div class="price-rate" id="price-dedust">1.0651<span>TON</span></div>
+          <div class="price-footer">
+            <span class="liquidity-label">Pool Liquidity</span>
+            <span class="liquidity-value">$12,450</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Amount Section -->
+    <section class="amount-section">
+      <div>
+        <div class="amount-label">Simulation Amount</div>
+        <div class="amount-hint">Adjust to see how profits scale with size</div>
+      </div>
+      <div class="amount-input-wrapper">
+        <input type="number" class="amount-input" value="100" id="amount-input">
+        <span class="amount-unit">tsTON</span>
+      </div>
+    </section>
+
+    <!-- Opportunities Section -->
+    <section>
+      <div class="opp-header">
+        <h2 class="section-title">Arbitrage Opportunities</h2>
+        <span class="opp-counter"><strong>2</strong> of 4 paths viable</span>
+      </div>
+
+      <div class="opp-grid">
+        <!-- Card 1: PROFITABLE -->
+        <div class="opp-card profitable">
+          <div class="opp-card-top">
+            <div>
+              <span class="status-badge profitable">✓ Profitable</span>
+              <h3 class="opp-title">STON.fi → DeDust</h3>
+              <p class="opp-route">Cross-DEX Arbitrage</p>
+            </div>
+            <div class="opp-spread">
+              <div class="opp-spread-label">Spread</div>
+              <div class="opp-spread-value positive">+1.22%</div>
+            </div>
+          </div>
+
+          <div class="opp-stats">
+            <div class="opp-stat">
+              <span class="opp-stat-label">Buy price</span>
+              <span class="opp-stat-value">1.0523 TON</span>
+            </div>
+            <div class="opp-stat">
+              <span class="opp-stat-label">Sell price</span>
+              <span class="opp-stat-value">1.0651 TON</span>
+            </div>
+            <div class="opp-stat">
+              <span class="opp-stat-label">Amount</span>
+              <span class="opp-stat-value">100 tsTON</span>
+            </div>
+          </div>
+
+          <div class="cost-breakdown">
+            <div class="cost-row">
+              <span class="cost-label">Gross profit</span>
+              <span class="cost-value positive">+1.28 TON</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">├─ STON.fi fee (0.3%)</span>
+              <span class="cost-value negative">-0.32 TON</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">├─ DeDust fee (0.3%)</span>
+              <span class="cost-value negative">-0.32 TON</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">├─ Slippage est.</span>
+              <span class="cost-value negative">-0.40 TON</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">└─ Gas (2 txns)</span>
+              <span class="cost-value negative">-0.10 TON</span>
+            </div>
+            <div class="cost-row total">
+              <span class="cost-label">Net Profit</span>
+              <span class="cost-value positive">+0.14 TON</span>
+            </div>
+          </div>
+
+          <p class="opp-notes">Small but real profit. Execute quickly before spread closes.</p>
+
+          <div class="opp-footer">
+            <div>
+              <div class="opp-profit-label">Net Profit</div>
+              <div class="opp-profit-value positive">+0.14 TON</div>
+            </div>
+            <button class="execute-btn profitable" onclick="showToast()">Execute Arbitrage</button>
+          </div>
+        </div>
+
+        <!-- Card 2: NOT PROFITABLE -->
+        <div class="opp-card not-profitable">
+          <div class="opp-card-top">
+            <div>
+              <span class="status-badge not-profitable">✗ Not Profitable</span>
+              <h3 class="opp-title">DeDust → STON.fi</h3>
+              <p class="opp-route">Cross-DEX Arbitrage</p>
+            </div>
+            <div class="opp-spread">
+              <div class="opp-spread-label">Spread</div>
+              <div class="opp-spread-value negative">-1.20%</div>
+            </div>
+          </div>
+
+          <div class="opp-stats">
+            <div class="opp-stat">
+              <span class="opp-stat-label">Buy price</span>
+              <span class="opp-stat-value">1.0651 TON</span>
+            </div>
+            <div class="opp-stat">
+              <span class="opp-stat-label">Sell price</span>
+              <span class="opp-stat-value">1.0523 TON</span>
+            </div>
+            <div class="opp-stat">
+              <span class="opp-stat-label">Amount</span>
+              <span class="opp-stat-value">100 tsTON</span>
+            </div>
+          </div>
+
+          <p class="opp-notes">Negative spread. You would lose money on this path.</p>
+
+          <div class="opp-footer">
+            <div>
+              <div class="opp-profit-label">Net Profit</div>
+              <div class="opp-profit-value negative">-2.42 TON</div>
+            </div>
+            <button class="execute-btn disabled" disabled>Not Profitable</button>
+          </div>
+        </div>
+
+        <!-- Card 3: REQUIRES WAIT -->
+        <div class="opp-card wait">
+          <div class="opp-card-top">
+            <div>
+              <span class="status-badge wait">⏳ Requires Wait</span>
+              <h3 class="opp-title">STON.fi → Tonstakers</h3>
+              <p class="opp-route">DEX to Protocol Unstake</p>
+            </div>
+            <div class="opp-spread">
+              <div class="opp-spread-label">Spread</div>
+              <div class="opp-spread-value positive">+2.44%</div>
+            </div>
+          </div>
+
+          <div class="opp-stats">
+            <div class="opp-stat">
+              <span class="opp-stat-label">Buy price</span>
+              <span class="opp-stat-value">1.0523 TON</span>
+            </div>
+            <div class="opp-stat">
+              <span class="opp-stat-label">Sell price</span>
+              <span class="opp-stat-value">1.0780 TON</span>
+            </div>
+            <div class="opp-stat">
+              <span class="opp-stat-label">Amount</span>
+              <span class="opp-stat-value">100 tsTON</span>
+            </div>
+          </div>
+
+          <div class="cost-breakdown">
+            <div class="cost-row">
+              <span class="cost-label">Gross profit</span>
+              <span class="cost-value positive">+2.57 TON</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">├─ STON.fi fee (0.3%)</span>
+              <span class="cost-value negative">-0.32 TON</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">├─ Slippage est.</span>
+              <span class="cost-value negative">-0.20 TON</span>
+            </div>
+            <div class="cost-row">
+              <span class="cost-label">└─ Gas</span>
+              <span class="cost-value negative">-0.05 TON</span>
+            </div>
+            <div class="cost-row total">
+              <span class="cost-label">Net Profit</span>
+              <span class="cost-value positive">+2.00 TON</span>
+            </div>
+          </div>
+
+          <p class="opp-notes">Best profit but requires wait for unstake. Price risk during lockup period.</p>
+          <div class="opp-wait">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+            Wait: 18-27 hours
+          </div>
+
+          <div class="opp-footer">
+            <div>
+              <div class="opp-profit-label">Net Profit</div>
+              <div class="opp-profit-value positive">+2.00 TON</div>
+            </div>
+            <button class="execute-btn wait" onclick="showToast()">Execute (18-27hr)</button>
+          </div>
+        </div>
+
+        <!-- Card 4: NOT PROFITABLE -->
+        <div class="opp-card not-profitable">
+          <div class="opp-card-top">
+            <div>
+              <span class="status-badge not-profitable">✗ Not Profitable</span>
+              <h3 class="opp-title">Mint → STON.fi</h3>
+              <p class="opp-route">Protocol to DEX</p>
+            </div>
+            <div class="opp-spread">
+              <div class="opp-spread-label">Spread</div>
+              <div class="opp-spread-value negative">-2.38%</div>
+            </div>
+          </div>
+
+          <div class="opp-stats">
+            <div class="opp-stat">
+              <span class="opp-stat-label">Mint price</span>
+              <span class="opp-stat-value">1.0780 TON</span>
+            </div>
+            <div class="opp-stat">
+              <span class="opp-stat-label">Sell price</span>
+              <span class="opp-stat-value">1.0523 TON</span>
+            </div>
+            <div class="opp-stat">
+              <span class="opp-stat-label">Amount</span>
+              <span class="opp-stat-value">100 tsTON</span>
+            </div>
+          </div>
+
+          <p class="opp-notes">Protocol rate is higher than market. No arbitrage opportunity.</p>
+
+          <div class="opp-footer">
+            <div>
+              <div class="opp-profit-label">Net Profit</div>
+              <div class="opp-profit-value negative">-3.14 TON</div>
+            </div>
+            <button class="execute-btn disabled" disabled>Not Profitable</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <strong>TON Arb Simulator</strong><br>
+        Real arbitrage math. Before you trade.
+      </div>
+      <div>
+        <div class="powered-by">Powered by</div>
+        <div class="footer-badges">
+          <span class="footer-badge stonfi">STON.fi</span>
+          <span class="footer-badge tonstakers">Tonstakers</span>
+          <span class="footer-badge dedust">DeDust</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <div class="toast-icon">✓</div>
+    <span>Transaction submitted to TON network</span>
+  </div>
+
+  <!-- Tick Counter -->
+  <div class="tick-counter" id="tick-counter">#0001</div>
+
+  <script>
+    let tickCount = 1;
+
+    // Update time every second
+    function updateTime() {
+      const now = new Date();
+      document.getElementById('update-time').textContent = 'Updated ' + now.toLocaleTimeString();
+    }
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // Simulate price fluctuations
+    function randomVariation(base, percent) {
+      const variation = base * (percent / 100) * (Math.random() - 0.5) * 2;
+      return (base + variation).toFixed(4);
+    }
+
+    function updatePrices() {
+      const tonstakers = 1.0780;
+      const stonfi = parseFloat(randomVariation(1.0523, 0.5));
+      const dedust = parseFloat(randomVariation(1.0651, 0.5));
+
+      document.getElementById('price-tonstakers').innerHTML = tonstakers.toFixed(4) + '<span>TON</span>';
+      document.getElementById('price-stonfi').innerHTML = stonfi.toFixed(4) + '<span>TON</span>';
+      document.getElementById('price-dedust').innerHTML = dedust.toFixed(4) + '<span>TON</span>';
+
+      const diffStonfi = ((stonfi - tonstakers) / tonstakers * 100).toFixed(2);
+      const diffDedust = ((dedust - tonstakers) / tonstakers * 100).toFixed(2);
+
+      document.getElementById('diff-stonfi').textContent = diffStonfi + '%';
+      document.getElementById('diff-dedust').textContent = diffDedust + '%';
+
+      // Update tick counter
+      tickCount++;
+      document.getElementById('tick-counter').textContent = '#' + String(tickCount).padStart(4, '0');
+    }
+
+    // Update prices every 10 seconds
+    setInterval(updatePrices, 10000);
+
+    // Toast notification
+    function showToast() {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+  </script>
+</body>
+</html>

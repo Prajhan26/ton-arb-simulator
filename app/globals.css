@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-base: #09090b;
+  --bg-surface: #18181b;
+  --bg-elevated: #27272a;
+  --border-subtle: #27272a;
+  --border-default: #3f3f46;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --positive: #22c55e;
+  --positive-muted: #166534;
+  --negative: #ef4444;
+  --negative-muted: #991b1b;
+  --warning: #f59e0b;
+  --info: #0ea5e9;
+  --tonstakers: #6366f1;
+  --stonfi: #22d3ee;
+  --dedust: #f97316;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at top, rgba(14, 165, 233, 0.12), transparent 32%),
+    radial-gradient(circle at bottom right, rgba(99, 102, 241, 0.08), transparent 28%),
+    var(--bg-base);
+  color: var(--text-primary);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+body, button, input {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+::selection {
+  background: rgba(14, 165, 233, 0.28);
+}
+
+.font-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.panel {
+  border-radius: 1rem;
+  border: 1px solid rgba(63, 63, 70, 0.7);
+  background: rgba(24, 24, 27, 0.9);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+}
+
+.panel-elevated {
+  border: 1px solid rgba(63, 63, 70, 0.9);
+  background: rgba(39, 39, 42, 0.8);
+}
+
+.subtle-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.terminal-glow {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+.app-shell {
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.hero-shell,
+.arb-shell,
+.footer-shell,
+.price-shell {
+  position: relative;
+}
+
+.wallet-shell {
+  min-width: 330px;
+  max-width: 100%;
+}
+
+.tonconnect-shell {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tonconnect-button {
+  position: relative;
+  z-index: 60;
+  min-height: 48px;
+  border-radius: 999px !important;
+  border: 1px solid rgba(63, 63, 70, 0.8) !important;
+  background: linear-gradient(180deg, rgba(39, 39, 42, 0.95), rgba(24, 24, 27, 0.95)) !important;
+  color: #fafafa !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28) !important;
+}
+
+#tc-widget-root {
+  position: relative;
+  z-index: 50;
+}
+
+.price-grid {
+  align-items: stretch;
+}
+
+.price-card,
+.opp-card {
+  overflow: hidden;
+}
+
+.price-card {
+  min-height: 360px;
+}
+
+.price-card .font-tabular,
+.opp-card .font-tabular,
+.footer-shell .font-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.price-stats,
+.cost-breakdown,
+.amount-shell {
+  border-color: rgba(63, 63, 70, 0.85) !important;
+}
+
+.opp-footer {
+  align-items: end;
+}
+
+.cta-button {
+  min-width: 170px;
+  min-height: 48px;
+  border-radius: 14px;
+}
+
+.status-badge {
+  letter-spacing: 0.18em;
+}
+
+@media (max-width: 768px) {
+  .wallet-shell {
+    min-width: 0;
+  }
+
+  .tonconnect-shell {
+    justify-content: flex-start;
+  }
+
+  .price-card {
+    min-height: 320px;
+  }
+
+  .cta-button {
+    width: 100%;
+  }
+}
